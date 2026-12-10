@@ -15,6 +15,9 @@ Dates are UTC. The server's own `serverInfo.version` is authoritative.
   description.
 - README: a table of where to start in each area; accounts (sign in with Google or by email
   link); what a rating is and is not.
+- New: [`docs/x402-endpoints.md`](docs/x402-endpoints.md), every endpoint sold per call over x402 with its price
+  in USDC and its inputs, generated from https://aspern.org/openapi.json, the agent view of the contract (OpenAPI 3.1,
+  each paid operation priced as `x-payment-info`, guidance for agents in `info.x-guidance`).
 
 ## 2026-11-25
 - `tools/verify-report.mjs`: the offline report verifier, with the published test vectors, two

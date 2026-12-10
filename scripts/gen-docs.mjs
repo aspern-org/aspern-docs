@@ -86,4 +86,61 @@ const pricing = [
 ].join('\n')
 writeFileSync(new URL('../docs/pricing.md', import.meta.url), pricing)
 
-console.log(`tools.md: ${tools.length} tools; agent-card.json saved (${asOf})`)
+// docs/x402-endpoints.md: the endpoints sold per call over x402, from the agent view of the contract (2026-12-10).
+const agent = await (await fetch('https://aspern.org/api/v1/openapi.json?view=agents')).json()
+const paidOps = []
+for (const [path, byMethod] of Object.entries(agent.paths ?? {})) {
+  for (const [method, op] of Object.entries(byMethod)) {
+    const xpi = op?.['x-payment-info']
+    if (xpi) paidOps.push({ path, method, op, usd: Number(xpi.price.amount) })
+  }
+}
+if (paidOps.length < 30) throw new Error(`the agent view answered ${paidOps.length} paid operations: is it deployed?`)
+paidOps.sort((a, b) => a.usd - b.usd || a.path.localeCompare(b.path))
+const money = (n) => (n >= 0.1 || Math.round(n * 100) / 100 === n ? `$${n.toFixed(2)}` : `$${n}`)
+const one = (s, n) => {
+  const t = String(s ?? '').replace(/\s+/g, ' ').trim()
+  return t.length <= n ? t : t.slice(0, n - 1).replace(/\s+\S*$/, '') + '…'
+}
+const cell = (s) => String(s).replace(/\|/g, '\\|')
+const bodyFields = (op) => {
+  const sch = op.requestBody?.content?.['application/json']?.schema ?? {}
+  const ref = sch.$ref ? agent.components?.schemas?.[sch.$ref.split('/').pop()] : sch
+  const req = new Set(ref?.required ?? [])
+  return Object.entries(ref?.properties ?? {}).map(([k, v]) => ({ name: k, in: 'body', required: req.has(k), description: v?.description }))
+}
+const inputs = (op) => {
+  const rows = [...(op.parameters ?? []).filter((x) => x?.name), ...bodyFields(op)]
+  return rows.length
+    ? ['| Input | In | Required | Meaning |', '|---|---|---|---|', ...rows.map((x) => `| \`${x.name}\` | ${x.in} | ${x.required ? 'yes' : ''} | ${cell(one(x.description, 300))} |`)].join('\n')
+    : '_No inputs._'
+}
+const x402 = [
+  '# Endpoints sold per call over x402',
+  '',
+  `Generated from the agent view of the contract (https://aspern.org/openapi.json) at ${asOf}. ${paidOps.length} endpoints, each priced in USDC per call, with no account, no API key and no subscription.`,
+  'The server is the source of truth; re-run `node scripts/gen-docs.mjs` to refresh.',
+  '',
+  '## How payment works',
+  '',
+  '1. Call the endpoint at `https://aspern.org/api/v1/…` without payment.',
+  "2. It answers `402 Payment Required` with an x402 v2 challenge, in the `payment-required` header and in the body's `accepts[]`: the amount in USDC, the network (Base, `eip155:8453`) and the payee.",
+  '3. Pay, and send the same call again with the `PAYMENT-SIGNATURE` header.',
+  '',
+  "A malformed or unknown subject is refused with 400 or 404 before any payment. The authoritative price is the one each endpoint's own 402 states.",
+  '',
+  '## Endpoints',
+  '',
+  '| Method | Path | Price (USDC) | What it answers |',
+  '|---|---|---|---|',
+  ...paidOps.map((p) => `| ${p.method.toUpperCase()} | \`${p.path}\` | ${money(p.usd)} | ${cell(one(p.op.summary, 180))} |`),
+  '',
+  '## Inputs of each endpoint',
+  '',
+  ...paidOps.flatMap((p) => [`### ${p.method.toUpperCase()} \`${p.path}\` (${money(p.usd)})`, '', one(p.op.summary, 400), '', inputs(p.op), '']),
+  'The whole API contract, over 300 operations and most of them free: https://aspern.org/api/v1/openapi.json',
+  '',
+].join('\n')
+writeFileSync(new URL('../docs/x402-endpoints.md', import.meta.url), x402)
+
+console.log(`tools.md: ${tools.length} tools; agent-card.json saved; x402-endpoints.md: ${paidOps.length} paid endpoints (${asOf})`)

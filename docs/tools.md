@@ -1,6 +1,6 @@
 # Tools
 
-Generated from `tools/list` on https://aspern.org/mcp at 2026-12-10 13:48 UTC, server aspern 1.3.0, protocol 2025-06-18. 255 tools.
+Generated from `tools/list` on https://aspern.org/mcp at 2026-12-10 17:48 UTC, server aspern 1.3.0, protocol 2025-06-18. 255 tools.
 The server is the source of truth; re-run `node scripts/gen-docs.mjs` to refresh.
 
 - [`identify`](#identify) — Identify the party behind an identifier

@@ -116,6 +116,10 @@ https://aspern.org/signup: sign in with Google, or with a one-time link sent by 
 
 ## Pricing
 
+**Endpoints sold per call:** [`docs/x402-endpoints.md`](docs/x402-endpoints.md) lists every one with its price in USDC and its
+inputs, generated from the agent view of the contract at https://aspern.org/openapi.json (OpenAPI 3.1, each paid operation
+priced as `x-payment-info`).
+
 Free tools need no key and no payment. Paid calls are priced per call and paid over
 [x402](https://www.x402.org/) (USDC); the endpoint answers `402 Payment Required` with the
 price and how to pay it, so an agent can discover the price before it pays. Current prices:
