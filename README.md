@@ -11,7 +11,9 @@ question:
 - **Before paying or hiring an agent:** who pays this address, whether it pays them back,
   whether it delivers, whether its service answers, when it was last paid.
 - **Before depositing into a vault:** what it holds, who controls it, what a withdrawal of a
-  given size would actually return, and which readings are missing.
+  given size would actually return, how it is rated and why, and which readings are missing.
+- **Across the markets around them:** lending markets, yields, tokenized stocks and
+  commodities, stablecoins, cross-chain flows, networks and the curators who run the vaults.
 
 Every figure carries the time it was read and its source. A figure we could not measure is
 named as not measured, never shown as zero.
@@ -76,12 +78,41 @@ In [`examples/`](examples/), each one runnable as is:
 - `mcp-call.sh <tool> '<json args>'` — any MCP tool over plain JSON-RPC
 - `x402-price-discovery.sh 0xADDRESS` — a paid endpoint's `402` answer, which states its price
 
+## What you can ask
+
+255 tools as of 10 December 2026. A few to start from in each area; every one is in
+[`docs/tools.md`](docs/tools.md).
+
+| Area | Start with |
+|---|---|
+| Agents and payments | `counterparty_check`, `identify`, `preflight_payment`, `find_agents`, `agent_hire_check`, `knock_on_endpoint`, `list_x402_endpoints` |
+| Vaults | `vault_check`, `find_vaults`, `vault_due_diligence`, `vault_exit_window`, `simulate_withdrawal`, `vault_allocations`, `vault_depositors` |
+| Ratings | `vault_rating`, `rating_methodology`, `rating_changes`, `vault_rating_history`, `curator_ratings` |
+| Curators and operators | `operator_check`, `operator_book`, `curator_flows`, `curator_incidents` |
+| Lending | `lending_markets`, `lending_market`, `lending_platforms`, `credit_map`, `liquidation_ladder` |
+| Yields | `find_yields`, `yields_by_asset`, `yield_leaderboard`, `savings_rates`, `staking_yields`, `amm_pools` |
+| Tokenized stocks and commodities | `find_stocks`, `stock_check`, `stock_passport`, `find_commodities`, `commodity_check` |
+| Stablecoins | `stablecoin_peg`, `stablecoin_payments` |
+| Cross-chain | `cross_chain_trace`, `cross_chain_flows`, `bridge_stats` |
+| Networks | `network_activity`, `network_yields`, `avalanche_l1s` |
+| Perps and trading | `perp_market_health`, `funding_rates`, `trader_record`, `trading_venues` |
+| Portfolio and alerts | `portfolio_exposure`, `portfolio_risk`, `alert_rules` |
+| Evidence and coverage | `evidence_for`, `capital_coverage`, `coverage_matrix` |
+
+Most tools have a REST twin under `https://aspern.org/api/v1` (see the OpenAPI document), for
+example `GET /api/v1/curators/ratings` for `curator_ratings`.
+
 ## Tools
 
 The full list, with each tool's description and input schema as the server returns it, is in
 [`docs/tools.md`](docs/tools.md) (generated from `tools/list`, dated; refresh with
 `node scripts/gen-docs.mjs`). The agent card is mirrored in [`docs/agent-card.json`](docs/agent-card.json). The server is the
 source of truth: if the two differ, the server is right and this file is stale.
+
+## Accounts, keys and plans
+
+The free tools need no account. For plans, API keys and alerts, create an account at
+https://aspern.org/signup: sign in with Google, or with a one-time link sent by email.
 
 ## Pricing
 
@@ -93,8 +124,12 @@ https://aspern.org/data and [`docs/pricing.md`](docs/pricing.md) (generated).
 ## What ASPERN does not do
 
 - It never holds, moves or signs for anyone's funds.
-- It does not rank, rate or recommend. A reading describes the record behind a figure; it is
-  not a credit rating and not investment advice.
+- It does not recommend. A reading describes the record behind a figure. The vault rating
+  (A+ to D) is evidence-based: it uses only what we read on chain and in the report, marks what
+  is missing as not rated, and applies the same published weights to every vault (any change is
+  a new version that recomputes every rating). It is not a probability of loss, not a credit
+  rating and not investment advice. Method: https://aspern.org/methodology and
+  `rating_methodology`.
 - It does not accept paid placement.
 
 ## How to verify a report
