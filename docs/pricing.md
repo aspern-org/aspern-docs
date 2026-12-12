@@ -1,6 +1,6 @@
 # Pricing
 
-Generated at 2026-12-10 17:48 UTC. The authoritative price is the one the endpoint itself answers: a paid call
+Generated at 2026-12-12 21:20 UTC. The authoritative price is the one the endpoint itself answers: a paid call
 without payment returns `402 Payment Required` with the amount, asset, network and payee, over
 [x402](https://www.x402.org/). Plans and limits: https://aspern.org/data.
 

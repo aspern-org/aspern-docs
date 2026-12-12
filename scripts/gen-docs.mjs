@@ -88,6 +88,12 @@ writeFileSync(new URL('../docs/pricing.md', import.meta.url), pricing)
 
 // docs/x402-endpoints.md: the endpoints sold per call over x402, from the agent view of the contract (2026-12-10).
 const agent = await (await fetch('https://aspern.org/api/v1/openapi.json?view=agents')).json()
+/* The networks a paid call can be paid on, from the agent view's x-payment-info (2026-12-12: Base, then Polygon, Arbitrum,
+   World Chain and Solana as the facilitator lists them). Read, never typed: the docs say what the server offers. */
+const NETWORK_NAMES = { 'eip155:8453': 'Base', 'eip155:137': 'Polygon', 'eip155:42161': 'Arbitrum', 'eip155:480': 'World Chain', 'solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp': 'Solana' }
+const networkIds = new Set()
+for (const byMethod of Object.values(agent.paths ?? {})) for (const op of Object.values(byMethod ?? {})) for (const p of op?.['x-payment-info']?.protocols ?? []) for (const n of p?.x402?.networks ?? []) networkIds.add(typeof n === 'string' ? n : n?.network ?? n?.id)
+const payNetworks = networkIds.size ? [...networkIds].filter(Boolean).map((n) => `${NETWORK_NAMES[n] ?? n}, \`${n}\``).join('; ') : 'Base, `eip155:8453`'
 const paidOps = []
 for (const [path, byMethod] of Object.entries(agent.paths ?? {})) {
   for (const [method, op] of Object.entries(byMethod)) {
@@ -124,7 +130,7 @@ const x402 = [
   '## How payment works',
   '',
   '1. Call the endpoint at `https://aspern.org/api/v1/…` without payment.',
-  "2. It answers `402 Payment Required` with an x402 v2 challenge, in the `payment-required` header and in the body's `accepts[]`: the amount in USDC, the network (Base, `eip155:8453`) and the payee.",
+  `2. It answers \`402 Payment Required\` with an x402 v2 challenge, in the \`payment-required\` header and in the body's \`accepts[]\`: one entry per network it takes payment on (${payNetworks}), each with the amount in USDC and the payee.`,
   '3. Pay, and send the same call again with the `PAYMENT-SIGNATURE` header.',
   '',
   "A malformed or unknown subject is refused with 400 or 404 before any payment. The authoritative price is the one each endpoint's own 402 states.",

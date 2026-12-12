@@ -98,7 +98,13 @@
       "payment": {
         "protocol": "x402",
         "scheme": "exact",
-        "asset": "USDC"
+        "asset": "USDC",
+        "networks": [
+          "eip155:8453",
+          "eip155:137",
+          "eip155:42161",
+          "eip155:480"
+        ]
       }
     },
     {
@@ -115,7 +121,13 @@
       "payment": {
         "protocol": "x402",
         "scheme": "exact",
-        "asset": "USDC"
+        "asset": "USDC",
+        "networks": [
+          "eip155:8453",
+          "eip155:137",
+          "eip155:42161",
+          "eip155:480"
+        ]
       }
     },
     {
@@ -133,7 +145,13 @@
       "payment": {
         "protocol": "x402",
         "scheme": "exact",
-        "asset": "USDC"
+        "asset": "USDC",
+        "networks": [
+          "eip155:8453",
+          "eip155:137",
+          "eip155:42161",
+          "eip155:480"
+        ]
       }
     }
   ],

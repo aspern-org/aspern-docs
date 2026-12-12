@@ -1,6 +1,6 @@
 # Tools
 
-Generated from `tools/list` on https://aspern.org/mcp at 2026-12-10 17:48 UTC, server aspern 1.3.0, protocol 2025-06-18. 255 tools.
+Generated from `tools/list` on https://aspern.org/mcp at 2026-12-12 21:20 UTC, server aspern 1.3.0, protocol 2025-06-18. 265 tools.
 The server is the source of truth; re-run `node scripts/gen-docs.mjs` to refresh.
 
 - [`identify`](#identify) — Identify the party behind an identifier
@@ -62,6 +62,7 @@ The server is the source of truth; re-run `node scripts/gen-docs.mjs` to refresh
 - [`vault_equity`](#vault_equity) — What a Drift vault is worth, with its check
 - [`x402_largest_payments`](#x402_largest_payments) — x402 payments by network, and the largest
 - [`x402_sweep`](#x402_sweep) — How the x402 catalogue answers
+- [`x402_catalogues`](#x402_catalogues) — Which x402 catalogues we read
 - [`list_x402_endpoints`](#list_x402_endpoints) — What this address sells
 - [`list_policies`](#list_policies) — The policies a decision can be made under
 - [`api_quality`](#api_quality) — How our own API tester last found this API
@@ -115,6 +116,7 @@ The server is the source of truth; re-run `node scripts/gen-docs.mjs` to refresh
 - [`lending_market`](#lending_market) — One lending market in full
 - [`lending_market_positions`](#lending_market_positions) — Who borrows in a lending market
 - [`lending_market_risk`](#lending_market_risk) — Price shocks and collateral at risk in a lending market
+- [`lending_market_rating`](#lending_market_rating) — The ASPERN rating of a lending market
 - [`lending_market_collateral`](#lending_market_collateral) — The collateral of a lending market
 - [`lending_market_analytics`](#lending_market_analytics) — Every analytics section of a lending market
 - [`lending_rate_sensitivity`](#lending_rate_sensitivity) — Where lending rates jump
@@ -126,6 +128,8 @@ The server is the source of truth; re-run `node scripts/gen-docs.mjs` to refresh
 - [`staking_yield`](#staking_yield) — One staking token in full
 - [`savings_rates`](#savings_rates) — Savings rates: yield-bearing dollars, delivered vs advertised
 - [`curator_ratings`](#curator_ratings) — Curators by the rating of their vaults
+- [`chain_risk`](#chain_risk) — A network’s blockchain score
+- [`protocol_risk`](#protocol_risk) — A protocol’s score
 - [`pendle_markets`](#pendle_markets) — Pendle: fixed rates (PT) by maturity
 - [`native_staking`](#native_staking) — Native staking: expected vs realised per chain
 - [`savings_rate`](#savings_rate) — One savings token in full
@@ -136,6 +140,8 @@ The server is the source of truth; re-run `node scripts/gen-docs.mjs` to refresh
 - [`yield_protocol`](#yield_protocol) — One protocol’s facts (no score)
 - [`address_positions`](#address_positions) — An address across product types
 - [`amm_pool`](#amm_pool) — One AMM pool in full
+- [`amm_pool_rating`](#amm_pool_rating) — The ASPERN rating of an AMM pool
+- [`tokenized_market`](#tokenized_market) — The tokenized-asset market
 - [`find_commodities`](#find_commodities) — Tokenized commodities
 - [`commodity_platforms`](#commodity_platforms) — Tokenized commodities by platform
 - [`commodity_check`](#commodity_check) — One tokenized commodity in full
@@ -162,6 +168,7 @@ The server is the source of truth; re-run `node scripts/gen-docs.mjs` to refresh
 - [`yield_index`](#yield_index) — Realised-yield index
 - [`comparable_yield`](#comparable_yield) — Comparable delivered yield
 - [`agent_trader_leaderboard`](#agent_trader_leaderboard) — Agent traders, ranked
+- [`agent_activity_overview`](#agent_activity_overview) — Agent activity across capital
 - [`agent_vault_leaderboard`](#agent_vault_leaderboard) — Agents in vaults, ranked by result
 - [`vault_holder_coverage`](#vault_holder_coverage) — A vault’s holder book against its supply
 - [`vault_agent_holders`](#vault_agent_holders) — AI agents holding a vault
@@ -171,6 +178,9 @@ The server is the source of truth; re-run `node scripts/gen-docs.mjs` to refresh
 - [`stock_passport`](#stock_passport) — Stock passport: one company, every token
 - [`stock_evidence`](#stock_evidence) — Tokenized stock: issuer claim, auditor confirmation, our check, supply at one moment
 - [`stock_passport_history`](#stock_passport_history) — Stock passport history (paid)
+- [`stock_rating`](#stock_rating) — ASPERN stock rating: every token of one share
+- [`stock_token_rating`](#stock_token_rating) — ASPERN stock rating: one token
+- [`stock_price_chart`](#stock_price_chart) — Tokenized stock: every token hour by hour beside the share
 - [`stock_passport_bulk`](#stock_passport_bulk) — Stock passports in bulk (paid)
 - [`vaults_earned`](#vaults_earned) — What depositors kept, against what was advertised
 - [`agent_changes`](#agent_changes) — What moved in the agent record
@@ -399,7 +409,7 @@ Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: t
 
 ## rating_methodology
 
-How the ASPERN rating is made, and how the rated vaults are spread across its letters. The scale (A+ … D, the letter family tied to the report’s levels: low A, moderate B, high C, severe D), the eight components with their weights, inputs, thresholds and what leaves each not rated, the share ladder for collateral, borrowers and oracles, the overall rule, the caps, the band ceiling, what it cannot see, version and changelog. `distribution` counts vaults by overall letter, by component letter and by cap over the documents of the last two days; `validation` is the sensitivity study of the rule (caps, weights, unknowns, illustrative v2 weights), not a loss backtest; nothing is named. Free.
+How the ASPERN rating is made, and how the rated vaults are spread across its letters. The scale (A+ … D, the letter family tied to the report’s levels: low A, moderate B, high C, severe D), the eight components with their weights, inputs, thresholds and what leaves each not rated, the share ladder for collateral, borrowers and oracles, the overall rule, the caps, the band ceiling, what it cannot see, version and changelog. `distribution` counts vaults by overall letter, by component letter and by cap over the documents of the last two days; `validation` is the sensitivity study of the rule (caps, weights, unknowns, illustrative v2 weights), not a loss backtest; nothing is named. `lendingMarkets` (since 2026-12-11) carries the lending-market rating’s method, the one lending_market_rating applies. `ammPools` (since 2026-12-12) carries the AMM pool rating’s method, the one amm_pool_rating applies. `links` (12 Dec 2026): how the ratings link, in shadow. Free.
 
 _No arguments._
 
@@ -509,7 +519,7 @@ Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: t
 
 ## live_evidence
 
-THE LIVE-EVIDENCE STRIP: ONE FIGURE AN ITEM, EVERY AREA WE READ. The figures under the site’s header, as the web last assembled them (every thirty minutes): capital (the one vault total, counted once, impaired markets out), yields (lending supplied, native and liquid staking, savings, AMM pools), flows (net by sector in 7 days with the sector that drew and lost the most, capital migration between kinds of vehicle), the agent economy (x402 payments, dollars and services in 24 hours with the change against the 24 hours before; ERC-8004, ACP, Olas, Masumi), real-world assets (USD stablecoins in circulation and the widest gap to $1, tokenized stocks in issue and the widest gap to the share, the widest commodity and L1-token gaps), networks (bridge volume and how much of DefiLlama’s we count, the largest net flow of one network), evidence (ratings raised and lowered in 7 days, record quality, the change feed) and risk (impaired markets, unread control, crowd unwind). Each item: value and text, label (plain words), href (the page with the same figure), sources and readAt (the oldest of their newest runs), change with its period where an earlier reading exists, polarity, tone. Quote the label and the period with the figure; never present a not_read item as zero. Free.
+THE LIVE-EVIDENCE STRIP: ONE FIGURE AN ITEM, EVERY AREA WE READ. The figures under the site’s header, as the web last assembled them (every thirty minutes): capital (the one vault total, counted once, impaired markets out), yields (lending supplied, native and liquid staking, savings, AMM pools), flows (net by sector in 7 days with the sector that drew and lost the most, capital migration between kinds of vehicle), the agent economy (x402 payments, dollars and services in 24 hours with the change against the 24 hours before; ERC-8004, ACP, Olas, Masumi), real-world assets (USD stablecoins in circulation and the widest gap to $1, tokenized stocks in issue and the widest gap to the share, the widest commodity and L1-token gaps), networks (bridge volume and how much of DefiLlama’s we count, the largest net flow of one network), evidence (ratings raised and lowered in 7 days, record quality, the change feed) and risk (impaired markets, unread control, crowd unwind). Each item: value and text, label (plain words), href (the page with the same figure), sources and readAt (the oldest of their newest runs; the newest where the sources are readers of one book, as acp-v3 and acp of Virtuals ACP), change with its period where an earlier reading exists, polarity, tone. Quote the label and the period with the figure; never present a not_read item as zero. Free.
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
@@ -885,6 +895,14 @@ _No arguments._
 
 Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true`, `readOnlyHint: true`
 
+## x402_catalogues
+
+WHICH x402 CATALOGUES WE READ, AND HOW MUCH THEY SHARE. Our x402 catalogue is the union of every public x402 discovery catalogue we can read without a key or an account: Coinbase’s discovery service, Circle’s agent marketplace, the PayAI, Dexter and GoPlausible facilitators, Binance’s B402 bazaar, nohumans.directory, PayAPI Market, the listings sellers registered with 402 Index, and the open x402 bazaar. Every resource records which of them list it. This returns the last read as a whole: per catalogue how many resources it listed, how many only it lists, how many Coinbase’s also lists, whether it answered and was read to its end, and why not; every pair of catalogues that answered with how many resources both list (a measured 0 included); how many distinct resources in all and how many two or more catalogues list. A catalogue that did not answer is null with its reason, never 0; before the first run `ran` is false. A resource in several catalogues is one listing, and a listing is the seller’s claim, not evidence that the endpoint answers (`x402_sweep` knocks on them). Copies of Coinbase’s feed inside other catalogues are not counted as listings. Each endpoint’s own catalogues are `listedBy` on its row in `list_x402_endpoints`. FREE.
+
+_No arguments._
+
+Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true`, `readOnlyHint: true`
+
 ## list_x402_endpoints
 
 WHICH ENDPOINTS A PAYEE SELLS, or which ones match some text. The sharpest check a payment can get is the endpoint being bought, and until this a caller had to know its URL by heart. Nearly every catalogued resource names a payee, and the catalogue holds tens of thousands of them. Every field is the SELLER’s own catalogue entry and never our reading of it, and a listing is not evidence that the endpoint answers — `test_purchase` knocks on it. `priceUsd` is their published price and `priceRaw` is the figure in the asset’s own base units; the two are different claims. FREE.
@@ -1032,7 +1050,7 @@ Find a vault by what it has DONE rather than what it is called. Free. The filter
 | `screenedNoHit` | boolean |  | true: only vaults whose sanctions screening (OFAC SDN, exact address match over roles, the vault contract, controlling addresses and direct holders) is complete, has no match and is at most 7 days old. An exact match fails; a partial, stale or never-run screening is unknown, never a failure. Each row says the screening’s age in screenEvidence.lenses.sanctionsAgeHours. |
 | `instantExit` | boolean |  | true: only vaults a holder leaves synchronously, as read from the contract or documented by the venue (screenEvidence.lenses.exitMechanicSource). Request-and-claim or a queue fails; a mechanic never read is unknown. |
 | `includeUnreadLenses` | boolean |  | With any of the newer-reading filters above: also return vaults never measured on one, each marked unknown in `screenEvidence.lenses.verdicts`. |
-| `minRating` | string |  | A floor on the ASPERN rating: minRating=B keeps B, B+ and every A. A vault not rated, or with no stored due-diligence document, never passes. Each row carries the letter as `aspernRating`, the one vault_rating gives. |
+| `minRating` | string |  | A floor on the ASPERN rating: minRating=B keeps B, B+ and every A. A vault not rated, or with no stored due-diligence document, never passes. Each row carries the letter as `aspernRating`, the one vault_rating gives. Since 2026-12-12 the warning `min_rating_left_out` counts what the floor left out: no document, not rated, below the floor. |
 | `sort` | string |  | tvl (default: capital, the larger first) or rating: A+ first, equal letters by capital; vaults without a letter follow by capital. meta.pagination.orderedBy states it. |
 | `q` | string |  | Part of a name or an address. |
 | `limit` | integer |  | Default 25, capped at 100, or 1000 with export.bulk; meta.limit says what was applied and what held it. Above 1000 is refused with 400, never cut. |
@@ -1164,7 +1182,7 @@ Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: t
 
 ## sector_activity
 
-HOW MANY ADDRESSES CHANGED A POSITION, BY SECTOR: vaults, lending markets, staking tokens, savings tokens and AMM pools, over 24 hours, 7, 30, 90 days or a year. Per sector the active addresses and which measure that is (vaults: distinct depositor addresses, with those depositing and those withdrawing; lending, staking, savings: addresses entering or leaving a product), the transactions, dollars in, out and net, what is covered since when, and a row a day for the trend. A figure not read is null with its reason (AMM pool addresses are not read), never zero. Use it to say how many addresses did something with a vault position in the last day, or whether activity is rising. An address is not a person.
+HOW MANY ADDRESSES CHANGED A POSITION, BY SECTOR: vaults, lending markets, staking tokens, savings tokens and AMM pools, over 24 hours, 7, 30, 90 days or a year. Per sector the distinct active addresses (vaults from the deposit ledgers; lending, staking, savings and AMM pools from each product’s own events, top-ups and partial withdrawals included), those depositing and those withdrawing, the transactions, dollars in, out and net, whether the address figure is exact or estimated (addressPrecision, addressError), what share of the sector’s value the count sees and what it cannot (addressCoverage), what is covered since when, and a row a day for the trend. A figure not read is null with its reason (a window not read back yet, a network not reached), never zero. Use it to say how many addresses did something with a vault, a lending market or a pool position in the last day, or whether activity is rising. An address is not a person.
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
@@ -1480,6 +1498,7 @@ Circle CCTP V2 USDC among 24 EVM networks (Ethereum, Base, Arbitrum, OP Mainnet 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
 | `days` | number |  | Window in days, default 30, at most 365. |
+| `series` | string |  | Daily series: top (default, the 50 largest directions) or all (every direction; larger answer). |
 
 Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true`, `readOnlyHint: true`
 
@@ -1525,6 +1544,16 @@ Price shock and value at risk for one lending market: the collateral’s one-day
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
 | `id` | string | yes | The reserve id from lending_markets, e.g. morpho-blue-base-usdc-9103c3b4. |
+
+Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true`, `readOnlyHint: true`
+
+## lending_market_rating
+
+The ASPERN rating of one lending market for a supplier: one letter A+ … D (no probability of default), from seven components with published weights (draft, for the owner’s approval): collateral quality 25, oracle 15, liquidation and bad debt 15, exit liquidity 15, concentration 10, parameters and control 10, track record 10. Collateral quality rests on the asset-pair risk per collateral: its grade 1–6 from our registers (stock, commodity, rated vault, L1-coin token, asset register, Pendle PT) and measured steps (peg or drift, volatility, DEX depth, age, incidents), held at 3 where one supplier holds more than 20%, plus the oracle infrastructure adjustment 0..+3 (a wrapper priced at its underlying, a thin market, a stale feed, a single source, a hardcoded price); weighted by debt. Every component prints its sub-points with evidence keys and read times, the step that set its letter, what would move it, open points and inputs read against asked; caps are rules (impaired D, paused C−, bad debt over 1% of supply C, a component at D B−, collateral not assessed B−, exit not rated B+); `peers` lists every market of the same main collateral with its letter. A part not read is not rated, never a low letter. Not a credit rating. `linked` (shadow, 12 Dec 2026): the letter with a rated vault-share or stock collateral at its letter of the day before, beside the letter. Free.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `id` | string | yes | The reserve id from lending_markets, e.g. morpho-blue-base-usdc-9103c3b4 or aave-v3-base-usdc. |
 
 Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true`, `readOnlyHint: true`
 
@@ -1655,6 +1684,26 @@ Vault curators by the ASPERN rating of their vaults (2026-12-10): each curator, 
 
 Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true`, `readOnlyHint: true`
 
+## chain_risk
+
+The ASPERN blockchain score of a network (2026-12-12, draft table): 1 (strongest) to 6 (weakest), the score a vault on that network carries as its blockchain factor. Four inputs, each with its source, evidence class and read time: security (an L2 that settles to Ethereum by its ETHBEAT, formerly L2BEAT, stage, with its five risks printed beside and not scored twice; an L1 by its active validator set read from the network itself, or a set its operator admits), maturity (block 1 read on chain), adoption (DefiLlama TVL) and the record of stops of block production or finality of 30 minutes or more in the last three years (measured on chain where block times show them, documented where they cannot; shorter stalls and reports a chain reading contradicts are printed, never scored). Start 3; stage 2 −2, stage 1 −1, stage 0 +1, not a rollup +2; 500 validators or more −1, under 50 +1; 5 years or more −1, under a year +1; $10B or more −1, under $250M +1; a stop in three years +1. `ceiling`: the most a vault rating may be on that network once the factor caps bind (shadow today, so no letter moves). A network whose security or age cannot be sourced is not graded, with why: never a default and never a low score; an input not read makes the score a floor (or weaker). Leave chain out for every network. Not a rating of the network’s token. Free.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `chain` | string |  | One network by our id (base, ethereum, solana, arbitrum, optimism, polygon, bnb, avalanche, hyperevm, plasma …); leave it out for all. |
+
+Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true`, `readOnlyHint: true`
+
+## protocol_risk
+
+The ASPERN protocol score of a lending or vault protocol (2026-12-12, draft table): 1 (strongest) to 6 (weakest). Five inputs, each with its source and read time: the age of this version (its core contract’s creation, or the first vault of it we track, or its listing, the last two as lower bounds), the protocol’s own published audit record (reports counted from its audit folder or security page, with firms and dates; a listing’s audit status is not a count and is not used), who can change the code (immutable, a vote or multisig behind a delay of a day or more, a shorter path, one key; read on chain where the governance job reads it), its risk tools (isolated markets, caps, a guardian or sentinel, timelocks, a pause) and losses of user funds from its own code in the last three years (made whole +1, not made whole +2; an earlier version’s or a sibling product’s loss printed, never scored). Start 3; under three years the best score is 2. A vault’s protocol factor is the weaker of its own protocol (Morpho Vaults V2, Morpho Vaults V1, Euler V2, Kamino Earn, Lista Lending) and the protocol of the markets it lends into (Morpho Blue, Kamino Lend). `ceiling` as in chain_risk (shadow today). Not graded with why where the age or the change path cannot be sourced: never a default, never a low score; audits or risk tools not catalogued make the score a floor. Leave id out for every protocol. Free.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `id` | string |  | One protocol: a catalogue key (morpho-vaults-v2, morpho-vaults-v1, morpho-blue, euler-v2, kamino-lend, kamino-earn, lista-lending) or a protocol facts id (aave-v3, spark, compound-v3, fluid …); leave it out for all. |
+
+Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true`, `readOnlyHint: true`
+
 ## pendle_markets
 
 Pendle's live markets (2026-12-08), read hourly from Pendle's own public API on every chain it runs that we read (Ethereum, Arbitrum, Base, BNB Chain, Monad, HyperEVM, Plasma, X Layer, Robinhood Chain and others). Per market: the fixed APY a PT (principal token) locks if held to maturity, the underlying's variable APY now and the premium between them, the AMM pool's liquidity, the market's value locked, the maturity, the PT, YT, SY and market addresses, and whether we confirmed the maturity and the tokens from the PT contract. `maturities` groups markets by date, soonest first. PT is a fixed-rate product (find_yields lists it under type fixed, protocol Pendle); its way out is selling on Pendle's AMM before maturity (the price can move) or redeeming at maturity: a stated mechanism, not tested by us. YT is NOT listed as yield (a leveraged bet on a variable rate, worth nothing after maturity). LP is listed with Pendle's own figures and is not in the AMM pool index. Every figure is Pendle's, named as such; a missing figure is null, never 0; the fixed rate is fixed in the underlying, not in dollars. Free.
@@ -1759,6 +1808,26 @@ One AMM pool in full, by its id from amm_pools (family-network-token0-token1-fee
 
 Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true`, `readOnlyHint: true`
 
+## amm_pool_rating
+
+The ASPERN rating of one AMM pool for a liquidity provider: one letter A+ … D (no probability of default), from seven components with published weights (draft, for the owner’s approval): asset quality 25, pair price risk 20, depth and exit 15, yield against impermanent loss 10, LP concentration 10, contract and protocol 10, track record 10. Asset quality grades every token 1–6 from our registers (stablecoin, native coin, wrap, bridged copy, staking token, tokenized stock, fund or commodity, a vault we rate) with measured steps; the weaker token leads. Pair price risk is the asset-pair risk of the weaker token (held at 3 where one liquidity provider holds more than 20% of the pool; the pool prices from its own reserves, so no oracle adjustment) and the pair’s measured volatility (the two tokens’ daily closes over 90 days, else the pool’s own price over 30) with the impermanent loss it implies. Depth and exit: the dollars that move the price 1% on the thinner side and the cost of leaving $10k, $100k and $1M. Yield against impermanent loss: 30 days of fees against the full-range loss over the same days. LP concentration: the largest provider’s share from our register of position NFTs. Contract and protocol: the venue’s age, audits only where recorded, incidents of its own code, a V4 pool’s hook. Track record: the pool’s age (a lower bound) and its largest TVL fall. Every component prints its sub-points with evidence keys and read times, the step that set its letter, what would move it, open points and inputs read against asked; caps are rules (paused or deprecated C−, too thin to exit C, a token in the weakest class or in none of our registers B−, a component at D B−, asset quality or depth not rated B+); `peers` lists every pool of the same two tokens with its letter. A part not read is not rated, never a low letter. Not a credit rating and not any position’s return. `linked` (shadow, 12 Dec 2026): the letter with a rated vault-share or stock token at its letter of the day before, beside the letter. Free.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `id` | string | yes | The pool id from amm_pools (wide.rows[].id, e.g. uniswap-v3-ethereum-usdc-weth-500-88e6a0, or a vault-held pool’s id from rows[].id). |
+
+Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true`, `readOnlyHint: true`
+
+## tokenized_market
+
+THE TOKENIZED-ASSET MARKET IN ONE VIEW (2026-12-12): stablecoins, tokenized funds and treasuries (BUIDL, BENJI, USYC, OUSG, USDY, USTB, WTGXX, TBILL, JTRSY, JAAA, STAC, Spiko, mTBILL), tokenized stocks and tokenized commodities. Per row: market cap (each dollar once: stablecoins by circulating supply per network, funds at NAV over the issuer’s own contracts, stocks outside the issuers’ wallets and bridge custody, commodities with mirrors kept beside), native vs bridged supply, DeFi TVL (supplied to lending reserves, posted as lending collateral, its own side of AMM pools; vault deposits shown and never added), the counts of assets, issuers, issuer domains (countries), networks and DeFi venues, the share on Ethereum and its L2s from a published list, holders where a register exists, drift-index quality, and what is not seen. Five columns of bubbles per row (issuer domain, issuers, assets, DeFi venues, networks), each with its share and a link. A comparison block sets our totals against BlackRock’s paper of 2 Dec 2026 ($297B of stablecoins and $31B of tokenized RWAs as of 31 Oct 2026, Ethereum and L2s 53% and 51%), with what each side holds. Narrow every row to one network with `network`. A figure not read is null with why, never zero. Free.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `network` | string |  | Narrow every row to one network, by key (ethereum, bnb, solana, stellar …); every network when left out. |
+
+Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true`, `readOnlyHint: true`
+
 ## find_commodities
 
 Tokenized commodities (2026-12-01): every gold, silver and uranium token ASPERN reads (XAUt, PAXG, Kinesis KAU and KAG, Matrixdock XAUm and XAGm, VNX, DGLD, GoldZip, Goldfish, Comtech, uranium and others), ranked by value at spot. Per token: supply read on chain per network and summed only over deployments that issue units (bridged forms such as XAUt0 are shown apart and never added; an issue with a network not read is said as partial), ounces, value at the Chainlink XAU/USD or XAG/USD spot (not a market price), whether the market price holds the metal per token at spot (holds within 1%, drifts to 5%, breaks beyond; a pool under $10,000 is said, not judged), the largest holder register read, contract control (upgradeable, pausable, blocklist, OFAC SDN matches of the control addresses and largest holders), and DeFi use by kind (vault deposits, vault collateral, lending reserves, markets) never summed across kinds. Since 2026-12-01 also energy (JMWH), crop (Justoken) and diamond (Ctrl Alt) tokens, AZG, Ondo’s SLVon, GLDon and IAUon and MG999, read on EVM networks, Solana, Sui, TON, Tron, Tezos and the XRP Ledger; per token distributed or represented with its source, domicile, NAV (metal per token at spot) with its 1-month and 1-year return, and holders summed across networks. A figure not read is null with why, never zero. Filter by metal or type. Per platform: commodity_platforms. Free. Not investment advice.
@@ -1816,7 +1885,7 @@ Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: t
 
 ## find_yields
 
-Find: the eligible yield products in one list (2026-11-30; those taking an asset family ASPERN lists, placed by contract address; `eligibility` gives, per type, eligible here against listed in its own area, e.g. 5 of the AMM pool index's pools): vaults, lending markets, savings and staking tokens, fixed-rate offers and AMM pools, one row each, with what it returned over 7 or 30 days, the current quote, and two named gaps (since 2026-12-01): vsCurrentQuote (return minus the quote now) and vsPastQuote (return minus the mean quote over the same days, with that mean's days and convention), each with pp from the shown figures, exactPp unrounded, and state comparable | not_comparable with notComparableWhy (never a number without both sides); size, the way out with its evidence level (exitEvidence: unverified, mechanism_stated, available_now; simulated and settled not carried yet), risk signals, agent-linked share, and three attributes from the tokens' contract addresses: stablecoin (every token held is a dollar or euro stablecoin), single exposure (one asset; every product but a pool) and IL risk (none, low for two tokens of the same kind, yes for two that move apart or one we cannot place). With a 30-day stability score (1 / (1 + coefficient of variation) of the daily rate; null with the reason where not measured, never 1). Filters: type, network, protocol, asset, size, an APY range on delivered or advertised (a product without the figure is in no range), the attributes, exit and presets (stables, eth, btc, sol, staking, savings, fixed, safe: 'Meets selected evidence filters', filters and not a verdict of safety). Sorted and paged, with facet counts. rank=guided (Find yield): measured return first, then measured but more than amountUsd can leave now, then quote only, with the nearest alternatives when little matches; no score. Sizes are never added up. Free. Not advice.
+Find: the eligible yield products in one list (2026-11-30; those taking an asset family ASPERN lists, placed by contract address; `eligibility` gives, per type, eligible here against listed in its own area, e.g. 5 of the AMM pool index's pools): vaults, lending markets, savings and staking tokens, fixed-rate offers and AMM pools, one row each, with what it returned over 7 or 30 days, the current quote, and two named gaps (since 2026-12-01): vsCurrentQuote (return minus the quote now) and vsPastQuote (return minus the mean quote over the same days, with that mean's days and convention), each with pp from the shown figures, exactPp unrounded, and state comparable | not_comparable with notComparableWhy (never a number without both sides); size, the way out with its evidence level (exitEvidence: unverified, mechanism_stated, available_now; simulated and settled not carried yet), risk signals, agent-linked share, and three attributes from the tokens' contract addresses: stablecoin (every token held is a dollar or euro stablecoin), single exposure (one asset; every product but a pool) and IL risk (none, low for two tokens of the same kind, yes for two that move apart or one we cannot place). With a 30-day stability score (1 / (1 + coefficient of variation) of the daily rate; null with the reason where not measured, never 1). Filters: type, network, protocol, asset, size, an APY range on delivered or advertised (a product without the figure is in no range), the attributes, exit and presets (stables, eth, btc, sol, staking, savings, fixed, safe: 'Meets selected evidence filters', filters and not a verdict of safety). Sorted and paged, with facet counts. rank=guided (Find yield): measured return first, then measured but more than amountUsd can leave now, then quote only, with the nearest alternatives when little matches; no score. Each row carries its ASPERN rating; minRating floors it. Sizes are never added up. Free. Not advice.
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
@@ -1837,9 +1906,10 @@ Find: the eligible yield products in one list (2026-11-30; those taking an asset
 | `ilRisk` | boolean |  | true: only positions with impermanent-loss risk; false: none or low. |
 | `exit` | string |  | Only products with this way out. |
 | `exitEvidence` | string |  | Only rows whose way out rests on at least this evidence; mechanism_stated drops the unverified. |
+| `minRating` | string |  | Since 2026-12-12: a floor on the ASPERN rating each row carries (rating.letter), the vault list’s own: minRating=B keeps B, B+ and every A. A row with no letter never passes: not rated, not read just now, or a product type with no rating method yet (savings and staking tokens, fixed-rate offers). ratings.floor counts what it left out, by reason. Lending-market and AMM pool letters are draft weights. |
 | `preset` | string |  | A preset filter; safe is 'Meets selected evidence filters' (not a verdict of safety): one asset, an instant way out whose evidence is at least stated, no bad signal among those read, and, where a past quote is held, a return at least that quote less 0.5 pp. |
 | `q` | string |  | Text to look for in the name, protocol, token or network. |
-| `sort` | string |  | Sort key, default delivered. gap: return minus the mean quote over the window (vsPastQuote); gapNow: return minus the quote now (vsCurrentQuote). |
+| `sort` | string |  | Sort key, default delivered. gap: return minus the mean quote over the window (vsPastQuote); gapNow: return minus the quote now (vsCurrentQuote); rating (since 2026-12-12): the ASPERN letter, A+ first, a row with no letter last either way. |
 | `dir` | string |  | Direction; missing figures go last either way. |
 | `page` | number |  | Which page of the list, from 1. |
 | `pageSize` | number |  | Rows a page, 1 to 250, default 50. |
@@ -2100,6 +2170,16 @@ Software-run trading vaults (Hyperliquid, automation observed in execution timin
 
 Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true`, `readOnlyHint: true`
 
+## agent_activity_overview
+
+IS AGENT ACTIVITY GROWING OR FALLING, AND WHERE IS IT MOST ALIVE: one point a UTC day per sector of capital agents touch (vault deposits and withdrawals, vault shares held, machine-managed vaults, trading, tokenized stocks, cross-chain transfers, lending, AMM pools, staking and savings tokens, x402 payments, ACP jobs). Per sector the agents (distinct addresses in the agent book, by evidence class), the dollars they moved, traded, paid or held with that basis named, the transactions, the current value (mean of the last whole days), the change over 7 and 30 days with its direction, and its share by agents and by capital, each share naming its population. The summary ranks the sectors by agents and by capital and gives the distinct agents active a day across sectors and their trend. A sector not read is not_read with why, never zero; agents are never added across sectors. Use it to say which sector agents use most, or whether agent activity is rising.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `window` | string |  | Days of each series returned: 30d (the tool’s default, to keep the answer short), 90d or 1y. The current value, the changes and the shares do not depend on it. |
+
+Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true`, `readOnlyHint: true`
+
 ## agent_vault_leaderboard
 
 AI agents that deposit into DeFi vaults, ranked by what they made or lost: per agent the vaults, dollars in and out, the position read at the vault now, the result (position + withdrawn − deposited) and the return on what went in. sort=result (default), return (from $100 deposited) or worst. A result is stated only where the position was read and our history starts with a deposit. FREE.
@@ -2193,6 +2273,39 @@ Every series the stock passport keeps for one share: the daily supply waterfall 
 | `isin` | string | yes | An ISIN (US88160R1014); a token symbol (TSLAx) or a share ticker (TSLA) is also accepted. |
 
 Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true`, `readOnlyHint: false`
+
+## stock_rating
+
+The ASPERN stock rating of every token of one share (an ISIN, a token symbol or a share ticker): a letter per token, A+ best … D worst, recomputed from the readings on every call, with the peer strip (every token of the share on one scale, best first, not rated last, the median letter). Eight components with published weights: holder’s claim and rights 20, if the issuer fails 10, reserves and proof 15, getting out 15, tracking 10, controls 15, contract and bridge 5, holder base and usage 10. Each component is a set of sub-points, one input each, read against a published ladder into stronger, adequate, weaker or weakest, each with its evidence (an on-chain read, one of our API routes, or a document with page and read date) and its read time; a component not read enough is not rated, never a low letter. Caps are listed rules (sanctions match D; unbounded control such as a Solana permanent delegate, paused, no documented exit, depeg, reserves short C; a component at D B−; a key component not rated B+). The two legal components rest on facts entered by hand from the issuer’s documents, each sub-point using one marked review awaiting_owner_review until the owner records his review; a family with no entry leaves them not rated. Per token also: what would move it (which input, to which letter), open points (not established), data confidence (checks read of checks asked) and flags. No probability of default is published. A model output, not a credit rating and not advice. `linked` (12 Dec 2026): a stock depends on no other letter of ours; who reads each token’s letter. Free.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `isin` | string | yes | An ISIN (US67066G1040); a token symbol (NVDAx) or a share ticker (NVDA) is also accepted. |
+| `detail` | string |  | summary (the default): each token’s letters, caps, verdicts, sub-points read and the three largest moves each way, with `detail` naming the token route that has the rest; full: every sub-point of every token with its evidence (about 29 KB a token). stock_token_rating gives one token in full. |
+
+Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true`, `readOnlyHint: true`
+
+## stock_token_rating
+
+The ASPERN stock rating of one tokenized stock token, named by its network and contract address (EVM, TON, Tron) or mint (Solana): the same token row stock_rating gives for its share (overall letter A+ … D or not rated, eight components with sub-points, evidence and read times, caps, what would move it, open points, data confidence), and the share’s peer strip beside it so the letter is read among the other tokens of the same share. A token that states no ISIN has no share to be rated among (404 no_isin); one with no supply in issue is 404 not_in_issue; an address that is a token on another network names it. A model output, not a credit rating and not advice. Free.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `chain` | string | yes | The network, e.g. solana, ethereum, bnb, base, robinhood. |
+| `address` | string | yes | The token contract (EVM, TON, Tron) or the Solana mint. |
+
+Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true`, `readOnlyHint: true`
+
+## stock_price_chart
+
+Every token of one share hour by hour beside the share on its exchange, on one scale: US dollars per share of the underlying (the share price times one plus the token’s gap to it, the deepest DEX pool of at least $10k, else the issuer’s reference, never the share’s own quote), so tokens with different multipliers sit on one axis. Also each token against the median token that hour in basis points, the closed-market spans with weekends marked, and the trade.xyz perpetual on Hyperliquid as a seam: state not_read with the reason until our perpetuals feed reads that venue. From the hourly peg readings we keep; a reading with no multiplier read has no point, never one share per token assumed. 1 to 2160 hours, 168 by default. Free.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `isin` | string | yes | An ISIN (US67066G1040); a token symbol (NVDAx) or a share ticker (NVDA) is also accepted. |
+| `hours` | number |  | Hours back, 1 to 2160 (90 days); 168 when left out. |
+
+Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true`, `readOnlyHint: true`
 
 ## stock_passport_bulk
 
@@ -2442,7 +2555,7 @@ Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: t
 
 ## agent_dd_report
 
-Due diligence on an ACP provider before hiring it: does it finish the work, who said the work was done, who pays it, is the record current, who is behind it, is it on a sanctions list. Each answer has a status and what would settle it. No score and never a statement that the agent is safe. `applies` is false for an address with no paid ACP job and judged completion, and that is not a finding about the agent. ACP is read on Base only.
+Due diligence on an ACP provider before hiring it: does it finish the work, who said the work was done, who pays it, is the record current, who is behind it, is it on a sanctions list. Each answer has a status and what would settle it. No score and never a statement that the agent is safe. `applies` is false for an address with no paid ACP job and judged completion, and that is not a finding about the agent. Where Virtuals ACP is read, and where it is not, is the first `cannotSee` sentence, taken from the one ACP registry agent_work_rails and agent_rail_networks use (v2 on Base, v3 on every network its reader covers).
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
@@ -2533,7 +2646,7 @@ Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: t
 
 ## stock_agent_transfers
 
-Every transfer of a tokenized stock that touched an agent address over a window: the agent and its roles, the token, in or out, the amount and its value, the time and the transaction, newest first (up to 5,000). PAID per call, $0.10 over x402 (USDC on Base) or with a plan; the counts are free in stock_agent_activity.
+Every transfer of a tokenized stock that touched an agent address over a window: the agent and its roles, the token, in or out, the amount and its value, the time and the transaction, newest first (up to 5,000). PAID per call, $0.10 over x402 (USDC on Base, Polygon, Arbitrum, World Chain or Solana, as its 402 lists) or with a plan; the counts are free in stock_agent_activity.
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
@@ -2546,7 +2659,7 @@ Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: t
 
 ## stock_holders
 
-Every holder of one tokenized stock, from the register rebuilt from its transfers since deployment: balance, value at the issuer’s reference, share outside the issuer’s own wallets, and transfer counts, largest first (up to 2,000). PAID per call, $0.10 over x402 (USDC on Base) or with a plan; concentration and the largest holders are free in stock_check.
+Every holder of one tokenized stock, from the register rebuilt from its transfers since deployment: balance, value at the issuer’s reference, share outside the issuer’s own wallets, and transfer counts, largest first (up to 2,000). PAID per call, $0.10 over x402 (USDC on Base, Polygon, Arbitrum, World Chain or Solana, as its 402 lists) or with a plan; concentration and the largest holders are free in stock_check.
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
@@ -2639,7 +2752,7 @@ Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: t
 
 ## stablecoin_market_share
 
-WHO HOLDS THE USD STABLECOIN MARKET, AND HOW IT MOVED: each large USD stablecoin’s share of total USD stablecoin supply, week by week, from DefiLlama as we store it every six hours. Current shares, their change over 30, 90 and 365 days in percentage points, the two largest together and the concentration (HHI, a FLOOR: assets outside the stored history only add to it). QUOTE SHARES AS SHARES OF REPORTED CIRCULATING SUPPLY, never of transfers, holders or reserves. An asset whose own reading is more than ten days older than the day is null, never carried. Free: the last 52 weeks; every week since the history begins with export.bulk.
+WHO HOLDS THE USD STABLECOIN MARKET, AND HOW IT MOVED: each large USD stablecoin’s share of total USD stablecoin supply, week by week, from DefiLlama as we store it every six hours. Current shares, their change over 30, 90 and 365 days in percentage points, the two largest together and the concentration (HHI, a FLOOR: assets outside the stored history only add to it). QUOTE SHARES AS SHARES OF REPORTED CIRCULATING SUPPLY, never of transfers, holders or reserves. An asset whose own reading is more than ten days older than the day is null, never carried. Free: the last 52 weeks; every week since the history begins with export.bulk. Also supply by network: the 25 largest networks and Ethereum with its L2s over every network, with the list of L2s it counts.
 
 _No arguments._
 
