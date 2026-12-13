@@ -1,6 +1,6 @@
 # Endpoints sold per call over x402
 
-Generated from the agent view of the contract (https://aspern.org/openapi.json) at 2026-12-12 21:20 UTC. 35 endpoints, each priced in USDC per call, with no account, no API key and no subscription.
+Generated from the agent view of the contract (https://aspern.org/openapi.json) at 2026-12-13 06:04 UTC. 35 endpoints, each priced in USDC per call, with no account, no API key and no subscription.
 The server is the source of truth; re-run `node scripts/gen-docs.mjs` to refresh.
 
 ## How payment works

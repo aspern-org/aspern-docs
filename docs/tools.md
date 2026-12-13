@@ -1,6 +1,6 @@
 # Tools
 
-Generated from `tools/list` on https://aspern.org/mcp at 2026-12-12 21:20 UTC, server aspern 1.3.0, protocol 2025-06-18. 265 tools.
+Generated from `tools/list` on https://aspern.org/mcp at 2026-12-13 06:04 UTC, server aspern 1.3.0, protocol 2025-06-18. 269 tools.
 The server is the source of truth; re-run `node scripts/gen-docs.mjs` to refresh.
 
 - [`identify`](#identify) — Identify the party behind an identifier
@@ -141,7 +141,11 @@ The server is the source of truth; re-run `node scripts/gen-docs.mjs` to refresh
 - [`address_positions`](#address_positions) — An address across product types
 - [`amm_pool`](#amm_pool) — One AMM pool in full
 - [`amm_pool_rating`](#amm_pool_rating) — The ASPERN rating of an AMM pool
+- [`perp_venues`](#perp_venues) — Perpetuals venues: activity and an experimental rating
+- [`perp_venue`](#perp_venue) — One perpetuals venue and its experimental rating
 - [`tokenized_market`](#tokenized_market) — The tokenized-asset market
+- [`network_heads`](#network_heads) — Our own head record of a network
+- [`tokenized_market_history`](#tokenized_market_history) — The tokenized-asset market, day by day
 - [`find_commodities`](#find_commodities) — Tokenized commodities
 - [`commodity_platforms`](#commodity_platforms) — Tokenized commodities by platform
 - [`commodity_check`](#commodity_check) — One tokenized commodity in full
@@ -375,7 +379,7 @@ Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: t
 
 ## vault_rating
 
-The ASPERN rating of one vault: an overall letter (A+ best … D worst) from eight component letters with published weights (control and governance 20, exit liquidity 15, collateral quality 15, on-chain borrower position health 10 (not an assessment of borrower creditworthiness), oracle 10, concentration 10, transparency and data evidence 10, track record 10), each with the inputs and the threshold that set it and the vault-page section that grounds it. Caps are rules and are listed where they applied (sanctions match, impaired market, unbounded control, the published band, a direct hit to value, a component at D, band withheld, control or exit not rated, an unassessed part never raises the letter). A component without a usable reading is not rated, never given a default letter; coverage says how many directly applicable components were read and whether a wrapper’s indirect lending risk (through the vault behind its adapter) was assessed or not fully assessed: indirect is never “does not apply”. Each component carries its applicability (DIRECT_APPLICABLE, DIRECT_NOT_APPLICABLE, INDIRECT_APPLICABLE_ASSESSED, INDIRECT_POSSIBLE_NOT_ASSESSED), its scope (control: partial where other control paths were not fully assessed), reason codes, its sources with their read times, and on the oracle and position health its evidenceStatus (an oracle resting on price agreement alone is conditional or unassessed, its price-agreement letter beside as `conditional`, never the rating); every active cap is listed with the one that binds, and the credit overlay’s state (active, last_assessed, expired, would_trigger, not_run, not_applicable) with its last known verdict and age. Read from the vault’s latest daily stored due-diligence document, whose time, digest and snapshot id come with it, and report.selection says why that document and names the last paid issue where it differs; the overall is never better than that document’s published band allows. A model output over on-chain data: not a credit rating, not a probability of loss. Free.
+The ASPERN rating of one vault: an overall letter (A+ best … D worst) from eight component letters with published weights (control and governance 20, exit liquidity 15, collateral quality 15, on-chain borrower position health 10 (not an assessment of borrower creditworthiness), oracle 10, concentration 10, transparency and data evidence 10, track record 10), each with the inputs and the threshold that set it and the vault-page section that grounds it. Caps are rules, listed where they applied (sanctions, an impaired market, unbounded control, the published band, a direct hit to value, a part at D, the band withheld, control or exit not rated, an unassessed part). A component without a usable reading is not rated, never given a default letter; coverage says how many directly applicable components were read and whether a wrapper’s indirect lending risk (through the vault behind its adapter) was assessed or not fully assessed: indirect is never “does not apply”. Each component carries its applicability (direct or indirect), its scope (control: partial where other control paths were not fully assessed), reason codes, its sources with their read times, its input’s age against a limit (a part past it: say its age; overall.ageShadow is the letter without it, shadow, never applied), and on the oracle and position health its evidenceStatus (price agreement alone is conditional, never the rating); every active cap is listed with the one that binds, and the credit overlay’s state with its last known verdict and age. `says` is a short lead (the letter, the cap that binds it, one reason); why, scenarios (each hypothetical) and notAssessed say the rest, apart. Read from the vault’s latest daily stored due-diligence document, whose time, digest and snapshot id come with it, and report.selection says why that document and names the last paid issue where it differs; the overall is never better than that document’s published band allows. A model output over on-chain data: not a credit rating, not a probability of loss. Free.
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
@@ -409,7 +413,7 @@ Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: t
 
 ## rating_methodology
 
-How the ASPERN rating is made, and how the rated vaults are spread across its letters. The scale (A+ … D, the letter family tied to the report’s levels: low A, moderate B, high C, severe D), the eight components with their weights, inputs, thresholds and what leaves each not rated, the share ladder for collateral, borrowers and oracles, the overall rule, the caps, the band ceiling, what it cannot see, version and changelog. `distribution` counts vaults by overall letter, by component letter and by cap over the documents of the last two days; `validation` is the sensitivity study of the rule (caps, weights, unknowns, illustrative v2 weights), not a loss backtest; nothing is named. `lendingMarkets` (since 2026-12-11) carries the lending-market rating’s method, the one lending_market_rating applies. `ammPools` (since 2026-12-12) carries the AMM pool rating’s method, the one amm_pool_rating applies. `links` (12 Dec 2026): how the ratings link, in shadow. Free.
+How the ASPERN rating is made, and how the rated vaults are spread across its letters. The scale (A+ … D, the letter family tied to the report’s levels: low A, moderate B, high C, severe D), the eight components with their weights, inputs, thresholds and what leaves each not rated, the share ladder for collateral, borrowers and oracles, the overall rule, the caps, the band ceiling, what it cannot see, version and changelog. `distribution` counts vaults by overall letter, by component letter and by cap over the documents of the last two days; `validation` is the sensitivity study of the rule (caps, weights, unknowns, illustrative v2 weights), not a loss backtest; nothing is named. `lendingMarkets` (since 2026-12-11) carries the lending-market rating’s method, the one lending_market_rating applies. `ammPools` (since 2026-12-12) carries the AMM pool rating’s method, the one amm_pool_rating applies. `perps` (since 2026-12-12) carries the perpetuals venue rating’s method (experimental, draft weights) with its version, status, page, changelog and configuration hash, the one perp_venue applies. `links` (12 Dec 2026): how the ratings link, in shadow. Free.
 
 _No arguments._
 
@@ -738,7 +742,7 @@ Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: t
 
 ## agent_rail_daily
 
-EACH AGENT PAYMENT AND WORK RAIL ON EACH NETWORK, DAY BY DAY OVER 90 DAYS: x402, Olas Mech, Virtuals ACP, Masumi, Tempo MPP and the ERC-8004 registries, one series per rail and network with events a day in the rail’s own unit, the network’s share of the rail, its last event, and `silences`: networks that stopped against their own habit (an event nearly every day and none for a day, or on half their days and none for three). QUOTE A SILENCE AS A STOPPED SERIES, NOT A STOPPED MARKET: it may be the market, the contract or our reader. x402 is counted as the network pages count it (distinct transactions a day, ending the day before); on OP Mainnet, X Layer and BNB Chain only rows shown to be x402 are stored since 19 Nov 2026 and `counted` is the reader’s own count. Units are never added across rails. The 30-day matrix is agent_rail_networks. Free.
+EACH AGENT PAYMENT AND WORK RAIL ON EACH NETWORK, DAY BY DAY OVER 90 DAYS: x402, Olas Mech, Virtuals ACP, Masumi, Tempo MPP and the ERC-8004 registries, one series per rail and network with events a day in the rail’s own unit, the network’s share of the rail, its last event, and `silences`: networks that stopped against their own habit (an event nearly every day and none for a day, or on half their days and none for three), and `falls`: series that kept moving but fell under a tenth of their habit for three days or more. QUOTE A SILENCE AS A STOPPED SERIES AND A FALL AS A FALLEN SERIES, NOT A STOPPED MARKET: either may be the market, one large payer, the contract or our reader. x402 is counted as the network pages count it (distinct transactions a day, ending the day before); on OP Mainnet, X Layer and BNB Chain only rows shown to be x402 are stored since 19 Nov 2026 and `counted` is the reader’s own count. Units are never added across rails. The 30-day matrix is agent_rail_networks. Free.
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
@@ -1818,6 +1822,24 @@ The ASPERN rating of one AMM pool for a liquidity provider: one letter A+ … D 
 
 Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true`, `readOnlyHint: true`
 
+## perp_venues
+
+Perpetuals venues ranked by activity, with an experimental risk letter beside each. Two rankings never mixed: the order is by open interest (each venue’s own figure: one side of each contract on an order book, every trader position against the pool on a pool venue; a floor ranks by its floor and says "at least"), and the ASPERN perpetuals venue rating (aspern-perp-rating-v1, experimental, draft weights; A+ … D, no probability of default) is printed beside it. Per venue: 24-hour volume, traders (each venue’s own measure, or not read with why), the machine share of the flow (a floor; a bot is not an AI agent), liquidations, the most extreme funding, 7- and 30-day changes on whole UTC days; the daily open interest and volume by venue; the venues’ LP vaults (HLP, GLV and the largest GM pools, MegaVault, the Veranta tranches, Ostium’s vault, LLP, JLP, SLP) with return, fall from a peak, P&L against traders where readable and the vault rating’s letter where one exists. Read: Hyperliquid, GMX, dYdX, Veranta (formerly Avantis), Ostium (phase 1), Lighter, Jupiter Perps, trade.xyz, Strike Finance (phase 2); Drift listed as not read yet, with why. A figure not read is null with why, never zero. Free.
+
+_No arguments._
+
+Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true`, `readOnlyHint: true`
+
+## perp_venue
+
+One perpetuals venue in full: its row of the activity ranking, its ten largest markets (open interest, volume, funding, mark against index, leverage ceiling, depth within 1% where read), its daily series, its LP vaults, the documented facts with their sources and review dates (oracle design, settlement, where orders and fills are recorded, who can change the code), the events on its record (losses, manipulation, ADL; another product of the same family printed, never scored), and its experimental rating: eight components (price integrity 15, liquidation and backstop 20, book depth 15, concentration 10, leverage and funding 10, control and settlement 15, incident and downtime record 10, transparency 5; draft weights), every sub-point with its value, its effect, its evidence key, observed time and freshness limit, every active cap, what would move it. An input past its limit still counts at its last value with the not-read ceiling on top: a lapse never raises a letter. Free.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `venue` | string | yes | hyperliquid, gmx, dydx, avantis (Veranta), ostium, lighter, drift, jupiter, tradexyz or strike (key, name or former name). |
+
+Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true`, `readOnlyHint: true`
+
 ## tokenized_market
 
 THE TOKENIZED-ASSET MARKET IN ONE VIEW (2026-12-12): stablecoins, tokenized funds and treasuries (BUIDL, BENJI, USYC, OUSG, USDY, USTB, WTGXX, TBILL, JTRSY, JAAA, STAC, Spiko, mTBILL), tokenized stocks and tokenized commodities. Per row: market cap (each dollar once: stablecoins by circulating supply per network, funds at NAV over the issuer’s own contracts, stocks outside the issuers’ wallets and bridge custody, commodities with mirrors kept beside), native vs bridged supply, DeFi TVL (supplied to lending reserves, posted as lending collateral, its own side of AMM pools; vault deposits shown and never added), the counts of assets, issuers, issuer domains (countries), networks and DeFi venues, the share on Ethereum and its L2s from a published list, holders where a register exists, drift-index quality, and what is not seen. Five columns of bubbles per row (issuer domain, issuers, assets, DeFi venues, networks), each with its share and a link. A comparison block sets our totals against BlackRock’s paper of 2 Dec 2026 ($297B of stablecoins and $31B of tokenized RWAs as of 31 Oct 2026, Ethereum and L2s 53% and 51%), with what each side holds. Narrow every row to one network with `network`. A figure not read is null with why, never zero. Free.
@@ -1825,6 +1847,28 @@ THE TOKENIZED-ASSET MARKET IN ONE VIEW (2026-12-12): stablecoins, tokenized fund
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
 | `network` | string |  | Narrow every row to one network, by key (ethereum, bnb, solana, stellar …); every network when left out. |
+
+Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true`, `readOnlyHint: true`
+
+## network_heads
+
+OUR OWN HEAD RECORD OF ONE NETWORK (2026-12-12): every five minutes up to three public endpoints of the network are asked for the newest block; the observations, the median age of the head, how many endpoints agreed, the largest age each hour, and the stops seen: the head not moving past the network’s own threshold (thirty of its blocks, at least two minutes), each bounded by the observations either side (atLeastMinutes, atMostMinutes), never measured to the block. A round no endpoint answered is our reader, counted in `unanswered`, never a stop. The EVM networks of the network catalogue; the record starts on the first run, earlier stops are the catalogue’s documented record (chain_risk). Free.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `chain` | string | yes | The network, e.g. ethereum, base, monad. |
+| `days` | number |  | Days back, 1 to 90 (default 7). |
+
+Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true`, `readOnlyHint: true`
+
+## tokenized_market_history
+
+THE TOKENIZED-ASSET MARKET DAY BY DAY (2026-12-12): stablecoins, tokenized funds, tokenized stocks and tokenized commodities, each a daily series in dollars, never added together; or, with `row`, one row by network (the largest eight apart, the rest as one). Built from the same cells the market view adds up (tokenized_market), stored every six hours; each day is that day’s last reading. History starts on the first day the job stored and is never reconstructed: a day not held is a gap, never a zero, and a cell without dollars is counted in `unvalued`, never added as zero. Free.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `days` | number |  | UTC days back from today, 1 to 366 (default 90). |
+| `row` | string |  | One row by network; every row, each on its own, when left out. |
 
 Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true`, `readOnlyHint: true`
 
@@ -1890,7 +1934,7 @@ Find: the eligible yield products in one list (2026-11-30; those taking an asset
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
 | `window` | string |  | The window delivered is measured over, default 30d. |
-| `type` | string |  | Only this product type. |
+| `type` | string |  | Only this product type (perp_lp since 2026-12-12: a perpetuals venue’s LP vault). |
 | `chain` | string |  | Only this network, e.g. ethereum. |
 | `protocol` | string |  | Only this protocol, by its name as the rows give it (e.g. Aave V3). |
 | `asset` | string |  | Only products taking this asset family: usdc, usdt, eth, btc, sol, eurc and the others yields_by_asset lists. |
@@ -1927,7 +1971,7 @@ Where an asset earns, across every product type ASPERN reads (Yields by asset, 2
 |---|---|---|---|
 | `asset` | string |  | The asset: usdc, usdt, eth (or weth), btc (or wbtc, cbbtc), sol, eurc, usds, dai, usde, pyusd or rlusd. Leave it out for every family. |
 | `window` | string |  | The window delivered is measured over, default 30d. |
-| `type` | string |  | Only this product type. |
+| `type` | string |  | Only this product type (perp_lp since 2026-12-12: a perpetuals venue’s LP vault). |
 | `chain` | string |  | Only products on this network, e.g. ethereum. |
 | `minUsd` | number |  | Only products of at least this size, in US dollars. |
 | `exit` | string |  | Only products with this way out. |
@@ -1951,6 +1995,7 @@ The credit map: what secures the debt, where it is lent, and which vaults supply
 | `mode` | string |  | A task mode: sets its own measure and impaired setting (one scale each). Added 2026-12-05. |
 | `from` | string |  | Read from the collateral (default) or from the vault: vault adds vaultChain, vaults → markets → collateral → what it wraps → asset class (the former dependency map). |
 | `curator` | string |  | Only this curator’s vaults and the markets they supply, by name as in facets.curators. |
+| `fresh` | string |  | SINCE 2026-12-12: `only` draws just the links whose reading is inside its source’s policy (and the markets and vaults they reach); `staleHidden` says how many links and dollars were left out. Leave it out for every link, each marked with its age. |
 
 Annotations: `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true`, `readOnlyHint: true`
 
